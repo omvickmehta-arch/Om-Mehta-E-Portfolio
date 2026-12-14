@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Netflix Internal Communication Memo — Om Mehta</title>
+  <meta name="description" content="Team memo recommending a 90-day pilot to improve internal communication at Netflix: role briefs, ad-tech launch pods, and cross-border format labs." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            base: 'rgb(var(--color-base) / <alpha-value>)',
+            surface: 'rgb(var(--color-surface) / <alpha-value>)',
+            surface2: 'rgb(var(--color-surface2) / <alpha-value>)',
+            hairline: 'rgb(var(--color-hairline) / <alpha-value>)',
+            ink: 'rgb(var(--color-ink) / <alpha-value>)',
+            muted: 'rgb(var(--color-muted) / <alpha-value>)',
+            gold: 'rgb(var(--color-gold) / <alpha-value>)',
+            gain: 'rgb(var(--color-gain) / <alpha-value>)',
+          },
+          fontFamily: {
+            display: ['"Fraunces"', 'serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'monospace'],
+          },
+        },
+      },
+    }
+  </script>
+
+  <script>
+    (function () {
+      var stored = localStorage.getItem('om-theme');
+      var theme = stored || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      if (theme === 'light') document.documentElement.classList.add('light');
+    })();
+  </script>
+
+  <style>
+    :root {
+      --color-base: 18 22 29;
+      --color-surface: 26 32 41;
+      --color-surface2: 31 39 51;
+      --color-hairline: 42 49 64;
+      --color-ink: 236 238 243;
+      --color-muted: 139 147 163;
+      --color-gold: 176 141 87;
+      --color-gain: 76 140 107;
+    }
+    html.light {
+      --color-base: 247 246 242;
+      --color-surface: 255 255 255;
+      --color-surface2: 241 239 234;
+      --color-hairline: 222 219 210;
+      --color-ink: 24 27 33;
+      --color-muted: 101 105 116;
+      --color-gold: 150 111 53;
+      --color-gain: 47 110 79;
+    }
+    html { scroll-behavior: smooth; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    }
+
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
+    ::selection { background: rgb(var(--color-gold)); color: rgb(var(--color-base)); }
+    :focus-visible { outline: 2px solid rgb(var(--color-gold)); outline-offset: 3px; }
+    .theme-toggle-icon { transition: opacity 0.2s ease, transform 0.3s ease; }
+
+    .post-body p { margin-bottom: 1.1em; line-height: 1.75; }
+    .post-body h2 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.4rem;
+      color: rgb(var(--color-ink));
+      margin-top: 2.2em;
+      margin-bottom: 0.7em;
+      line-height: 1.3;
+    }
+    .post-body h3 {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgb(var(--color-gold));
+      margin-top: 1.8em;
+      margin-bottom: 0.6em;
+    }
+    .post-body ul, .post-body ol {
+      margin: 0 0 1.3em 0;
+      padding-left: 1.3em;
+      line-height: 1.75;
+    }
+    .post-body ul { list-style: none; padding-left: 0; }
+    .post-body ul li {
+      position: relative;
+      padding-left: 1.4em;
+      margin-bottom: 0.6em;
+    }
+    .post-body ul li::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      color: rgb(var(--color-gold));
+    }
+    .post-body ol { list-style: decimal; }
+    .post-body ol li { margin-bottom: 0.6em; padding-left: 0.3em; }
+    .post-body strong { color: rgb(var(--color-ink)); font-weight: 600; }
+    .post-body em { font-style: italic; color: rgb(var(--color-muted)); }
+    .post-body hr {
+      border: none;
+      height: 1px;
+      background: rgb(var(--color-hairline));
+      margin: 2.5em 0;
+    }
+    .lede {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: rgb(var(--color-muted));
+      line-height: 1.6;
+      border-left: 2px solid rgb(var(--color-gold));
+      padding-left: 1.1rem;
+    }
+
+    /* Chart and visual containers */
+    .chart-container {
+      position: relative;
+      height: 300px;
+      margin: 2em 0;
+      border: 1px solid rgb(var(--color-hairline));
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      background: rgb(var(--color-surface));
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 1.5em 0;
+    }
+
+    .stat-card {
+      border: 1px solid rgb(var(--color-hairline));
+      border-radius: 0.75rem;
+      padding: 1.2rem;
+      background: rgb(var(--color-surface2));
+    }
+
+    .stat-value {
+      font-family: 'Fraunces', serif;
+      font-size: 1.8rem;
+      color: rgb(var(--color-gold));
+      font-weight: 600;
+      margin-bottom: 0.3em;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: rgb(var(--color-muted));
+      font-family: 'IBM Plex Mono', monospace;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .key-callout {
+      border-left: 3px solid rgb(var(--color-gold));
+      background: rgba(var(--color-gold), 0.08);
+      padding: 1rem 1.2rem;
+      margin: 1.5em 0;
+      border-radius: 0.3rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5em 0;
+      border: 1px solid rgb(var(--color-hairline));
+      border-radius: 0.5rem;
+      overflow: hidden;
+    }
+
+    .comparison-table th,
+    .comparison-table td {
+      padding: 0.8rem 1rem;
+      text-align: left;
+      font-size: 0.95rem;
+      border-bottom: 1px solid rgb(var(--color-hairline));
+    }
+
+    .comparison-table th {
+      background: rgb(var(--color-surface2));
+      font-weight: 600;
+      color: rgb(var(--color-ink));
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .comparison-table td {
+      color: rgb(var(--color-muted));
+    }
+
+    .comparison-table tr:hover {
+      background: rgba(var(--color-gold), 0.05);
+    }
+
+    .source-citation {
+      font-size: 0.8rem;
+      color: rgb(var(--color-muted));
+      font-family: 'IBM Plex Mono', monospace;
+      margin-top: 0.5em;
+      padding-top: 0.5em;
+      border-top: 1px solid rgb(var(--color-hairline));
+    }
+
+    /* ----- FIXED TOP NAV – all monospace ----- */
+    #main-nav {
+      overflow: visible !important;
+      width: 96%;
+      max-width: 480px;
+    }
+    #main-nav > div {
+      flex-wrap: nowrap !important;
+      padding: 0.375rem 0.5rem !important;
+    }
+    #main-nav .nav-inner {
+      flex: 1 1 auto;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 0.05rem;
+      font-size: 8px;
+      letter-spacing: 0.04em;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    @media (min-width: 480px) {
+      #main-nav .nav-inner { font-size: 9px; gap: 0.1rem; }
+    }
+    @media (min-width: 640px) {
+      #main-nav .nav-inner { font-size: 10px; gap: 0.15rem; }
+    }
+    @media (min-width: 1024px) {
+      #main-nav .nav-inner { font-size: 11px; gap: 0.2rem; }
+    }
+    #main-nav .nav-inner a {
+      padding: 0.3rem 0.5rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: color 0.2s;
+      font-family: inherit;
+    }
+    #main-nav .nav-inner a:last-child {
+      padding-left: 0.6rem;
+      padding-right: 0.6rem;
+      border: 1px solid rgb(var(--color-hairline));
+      background: rgba(var(--color-surface2), 0.4);
+    }
+    #main-nav .om-link {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+    @media (max-width: 380px) {
+      #main-nav .nav-inner a { font-size: 7px !important; padding: 0.2rem 0.3rem !important; }
+      #main-nav .nav-inner a:last-child { padding: 0.2rem 0.4rem !important; }
+    }
+    /* end nav fix */
+  </style>
+</head>
+
+<body class="bg-base text-ink font-sans antialiased">
+
+  <!-- THEME TOGGLE -->
+  <div class="fixed top-5 right-5 z-50 flex flex-col gap-2 items-end">
+    <button id="theme-toggle" aria-label="Toggle light and dark theme" class="w-10 h-10 rounded-full border border-hairline bg-surface/80 backdrop-blur-md flex items-center justify-center hover:border-gold transition-colors">
+      <svg id="icon-sun" class="theme-toggle-icon w-4 h-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+      </svg>
+      <svg id="icon-moon" class="theme-toggle-icon w-4 h-4 text-gold hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- FLOATING PILL NAV (all monospace) -->
+  <nav id="main-nav" class="fixed top-5 left-1/2 -translate-x-1/2 z-50">
+    <div class="flex items-center justify-between rounded-full border border-hairline bg-surface/80 backdrop-blur-md shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
+      <a href="index.html" class="om-link text-gold whitespace-nowrap">← OM</a>
+      <div class="nav-inner">
+        <a href="index.html" class="hover:text-ink transition-colors">Home</a>
+        <a href="thoughts.html" class="hover:text-ink transition-colors">Thoughts</a>
+        <a href="research.html" class="hover:text-ink transition-colors">Research</a>
+        <a href="index.html#contact" class="hover:text-ink transition-colors">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="px-6 sm:px-10 lg:px-20 pt-32 pb-10">
+    <div class="max-w-3xl mx-auto">
+      <p class="font-mono text-[11px] tracking-[0.25em] text-gold uppercase mb-6">Om Mehta — Research</p>
+      <h1 class="font-display text-3xl sm:text-4xl leading-tight text-ink mb-4">Streamlining Internal Communication to Stabilize Teams, Speed Ad-Tech Rollouts, and Boost U.S. Engagement</h1>
+      <div class="flex flex-wrap items-center gap-3 mb-6">
+        <span class="text-[10px] font-mono uppercase tracking-widest text-gold border border-gold/40 rounded-full px-2.5 py-1">Strategy</span><span class="text-[10px] font-mono uppercase tracking-widest text-gold border border-gold/40 rounded-full px-2.5 py-1">Human Resources</span><span class="text-[10px] font-mono uppercase tracking-widest text-gold border border-gold/40 rounded-full px-2.5 py-1">Case Memo</span>
+        <span class="font-mono text-[11px] text-muted">Nov 27, 2026</span>
+      </div>
+      <p class="lede">
+        A recommendation memo addressed to Netflix's co-CEOs and executive leadership team. Co-authored by the HR team: Salah Abuawad, Om Mehta, Caleb Perez Cruz, Joseph Tran, and Ana Acosta.
+      </p>
+      <p class="mt-6"><a href="assets/Netflix-HR-Communication-Memo.pdf" class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-gold border border-gold/40 rounded-full px-4 py-2 hover:border-gold transition-colors" target="_blank" rel="noopener">Read the full memo (PDF) →</a></p>
+    </div>
+  </header>
+
+  <main class="px-6 sm:px-10 lg:px-20 pb-24">
+    <div class="max-w-3xl mx-auto post-body text-muted text-base">
+
+      <h3>Executive summary</h3>
+      <p>We recommend a 90-day pilot (December 1, 2026 to February 28, 2027) built around three changes that close communication gaps in execution without adding excess process: clearer roles and better feedback, shared scorecards for ad-tech launches, and cross-border format labs.</p>
+      <p>The company can act from strength, but the pressure is real:</p>
+
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-value">11.8%</div><div class="stat-label">Q3 revenue growth ($12.9B)</div></div>
+        <div class="stat-card"><div class="stat-value">34.6%</div><div class="stat-label">Operating margin</div></div>
+        <div class="stat-card"><div class="stat-value">~6%</div><div class="stat-label">Workforce cut (~1,000 roles)</div></div>
+        <div class="stat-card"><div class="stat-value">−10%</div><div class="stat-label">Ad revenue forecast (~$3B to ~$2.7B)</div></div>
+      </div>
+
+      <h2>The three challenges, and the response</h2>
+      <table class="comparison-table">
+        <thead><tr><th>Challenge</th><th>Change</th><th>Cadence</th><th>90-day target</th></tr></thead>
+        <tbody>
+          <tr><td>Post-layoff uncertainty</td><td>Role Briefs and Context-First Feedback</td><td>Biweekly</td><td>80% employee trust in priorities and objectives; clear decision owners</td></tr>
+          <tr><td>Delayed ad rollouts</td><td>Launch Pods and Readiness Scorecard</td><td>Weekly</td><td>At least 75% of rollouts on time, with improvement plans for any delays</td></tr>
+          <tr><td>U.S. engagement</td><td>Cross-Border Format Labs</td><td>Biweekly</td><td>At least 5 ideas generated and moved into testing or deployment</td></tr>
+        </tbody>
+      </table>
+
+      <h2>1. Post-layoff uncertainty</h2>
+      <p>After roughly 1,000 job cuts announced in October, mostly in product, technology, legal, and HR, many employees inherit work without clear priorities, ownership, or success measures. Research links downsizing to higher voluntary turnover, so retention is a real risk. The memo pairs Netflix's culture of candid feedback with psychological safety, where people feel safe admitting mistakes and asking for help.</p>
+      <p><strong>Recommendation:</strong> within the first two weeks of the pilot and each new quarter, every people manager publishes a one-page Role-Clarity Brief covering the team's top three goals, explicit non-goals (especially work from eliminated roles that will pause or stop), clear task ownership, and shared measures of success. Managers discuss briefs live before sharing them. Feedback follows a three-step Context-First format: name the shared goal, state the facts and their impact, and agree on an owner and next steps.</p>
+
+      <h2>2. Ad-tech rollout delays</h2>
+      <p>Advertising revenue passed $1.5 billion in 2025. The early 2026 forecast of about $3 billion has been cut by 10% to about $2.7 billion as product capabilities and partner integrations roll out slower than planned. Launches need engineering, partnerships, insight, sales, and legal to move together, and when each team tracks milestones separately, problems surface too late to fix. With the ad tier set to expand to 15 more countries, timing matters more than ever.</p>
+      <p><strong>Recommendation:</strong> form a temporary Launch Pod for each major ad release, with a captain who settles routine decisions. Before committing to a schedule, the pod runs a 30-minute premortem. Progress is tracked on a shared Readiness Scorecard with a weekly 30-minute Ship-to-Sell sync, and any at-risk or blocked item triggers a 20-minute unblock huddle within two business days. The March 2027 ad tier expansion is the proposed testing ground.</p>
+      <table class="comparison-table">
+        <thead><tr><th>Checkpoint</th><th>Lead</th><th>Green when…</th></tr></thead>
+        <tbody>
+          <tr><td>Technical build</td><td>Product Engineering</td><td>Features pass testing</td></tr>
+          <tr><td>Partner testing</td><td>Partnerships</td><td>Data and platform connections are functional</td></tr>
+          <tr><td>Sales packaging</td><td>Sales</td><td>Pricing, dates, and limits are approved</td></tr>
+          <tr><td>Legal clearance</td><td>Legal</td><td>Privacy and contracts are reviewed and cleared</td></tr>
+          <tr><td>Live monitoring</td><td>Analytics</td><td>Reporting and alerts are active, and a product owner is on call</td></tr>
+        </tbody>
+      </table>
+
+      <h2>3. U.S. engagement vs. global momentum</h2>
+      <p>U.S. engagement is solid but growing slower than it could. YouTube draws 15.8% of U.S. TV viewing, more than double Netflix's 7.7%. Meanwhile, international teams are generating insights worth testing: in Q3, view time in India grew 24% year over year after programming led by <em>Lock Upp</em>, the company's first daily reality series.</p>
+      <p><strong>Recommendation:</strong> run a 60-minute Cross-Border Format Lab every two weeks with U.S. and international creative leads, showrunners, marketers, and analytics staff. Each lab studies one successful title or format (starting with <em>Lock Upp</em>) and produces a one-page Format Card: what worked, what might not, and one idea to test. Cards live in a searchable library, with a monthly asynchronous pitch exchange for early concepts. The labs generate ideas only; creative leads keep final decisions.</p>
+
+      <h2>Rollout, risks, and metrics</h2>
+      <table class="comparison-table">
+        <thead><tr><th>Days 1–30</th><th>Days 31–60</th><th>Days 61–90</th></tr></thead>
+        <tbody><tr><td>Record baselines, publish initial briefs, form pods, run premortems, hold the initial lab.</td><td>Reduce bottlenecks, review blockers, move early ideas into testing.</td><td>Compare results with baselines, retire low-value initiatives, decide what to scale, revise, or stop.</td></tr></tbody>
+      </table>
+      <ul>
+        <li><strong>Role clarity:</strong> a short survey on priorities and ownership, targeting 80% approval by day 90.</li>
+        <li><strong>Launch speed:</strong> median business days to clear risks and blockers, plus the share of checkpoints met on time.</li>
+        <li><strong>U.S. engagement:</strong> lab ideas tested during the pilot, with domestic view hours and retention tracked in later quarters, since 90 days is too short to judge programming effects.</li>
+      </ul>
+      <p>Three risks are managed up front: <strong>meeting overload</strong> (syncs capped at 30 minutes and labs at 60, with written agendas and minutes), <strong>formulaic content</strong> (labs stay ideation-only), and <strong>extra paperwork</strong> (briefs and Format Cards capped at one page).</p>
+      <p>With approval and an executive sponsor named by November 30, 2026, baseline measures would be reported by December 14, and a scale, revise, or stop recommendation by March 5, 2027.</p>
+
+      <hr />
+
+      <h3>Sources</h3>
+      <p>The memo draws on news reporting and Netflix's quarterly earnings releases (Bylund; Grantham-Philips; Gutelle; Kelly; Kerr; Mather; Rijo; Netflix 2025, 2026a, 2026b), and on organizational research by Daft &amp; Lengel (1986), Edmondson (1999), Klein (2007), Kluger &amp; DeNisi (1996), and Trevor &amp; Nyberg (2008). The full reference list with links is in the <a href="assets/Netflix-HR-Communication-Memo.pdf" target="_blank" rel="noopener" class="text-gold underline">PDF</a>.</p>
+
+    </div>
+  </main>
+
+  <footer class="border-t border-hairline px-6 sm:px-10 lg:px-20 py-10">
+    <div class="max-w-3xl mx-auto flex flex-col sm:flex-row justify-between gap-2 text-xs font-mono text-muted">
+      <p>© 2026 Om Mehta.</p>
+      <div class="flex gap-5">
+        <a href="index.html" class="hover:text-gold transition-colors">Home</a>
+        <a href="thoughts.html" class="hover:text-gold transition-colors">Thoughts</a>
+        <a href="research.html" class="hover:text-gold transition-colors">Research</a>
+        <a href="index.html#contact" class="hover:text-gold transition-colors">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Theme toggle
+    var themeBtn = document.getElementById('theme-toggle');
+    var iconSun = document.getElementById('icon-sun');
+    var iconMoon = document.getElementById('icon-moon');
+    function reflectIcon() {
+      var isLight = document.documentElement.classList.contains('light');
+      iconSun.classList.toggle('hidden', isLight);
+      iconMoon.classList.toggle('hidden', !isLight);
+    }
+    reflectIcon();
+    if (themeBtn) {
+      themeBtn.addEventListener('click', function () {
+        var isLight = document.documentElement.classList.toggle('light');
+        localStorage.setItem('om-theme', isLight ? 'light' : 'dark');
+        reflectIcon();
+      });
+    }
+    var systemPref = window.matchMedia('(prefers-color-scheme: light)');
+    systemPref.addEventListener('change', function (e) {
+      if (localStorage.getItem('om-theme')) return;
+      document.documentElement.classList.toggle('light', e.matches);
+      reflectIcon();
+    });
+
+  </script>
+</body>
+</html>
